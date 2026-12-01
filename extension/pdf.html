@@ -33,6 +33,8 @@
         transform: rotate(var(--rotate)) scaleX(var(--scale-x)) scale(var(--min-font-size-inv));
       }
       .textLayer ::selection { background: rgba(31, 111, 235, 0.35); }
+      /* Over a scanned page while its text is being recognized: still text, nothing that moves. */
+      .ocr-note { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); z-index: 1; padding: 5px 12px; border-radius: 6px; background: rgba(43, 47, 49, 0.9); color: #e6edf3; font-size: 13px; white-space: nowrap; pointer-events: none; }
     </style>
   </head>
   <body>

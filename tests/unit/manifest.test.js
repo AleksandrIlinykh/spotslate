@@ -37,6 +37,19 @@ test('the pages that run the gestures load the content scripts in the manifest o
   }
 });
 
+test('the extension pages may run WebAssembly (the PDF reader recognizes scans with it), and nothing more', () => {
+  assert.equal(manifest.content_security_policy?.extension_pages, "script-src 'self' 'wasm-unsafe-eval'; object-src 'self';");
+});
+
+test('the PDF reader loads Tesseract from the package, every file it names there', () => {
+  const view = fs.readFileSync(path.join(EXTENSION, 'pdf-view.js'), 'utf8');
+  const files = [...view.matchAll(/TESSERACT \+ '([^']+)'/g)].map(([, file]) => file);
+  assert.deepEqual(files.sort(), ['tesseract-core-simd-lstm.js', 'worker.min.js']);
+  for (const file of [...files, 'tesseract.esm.min.js', 'tesseract-core-simd-lstm.wasm', 'deu.traineddata.gz']) {
+    assert.ok(fs.existsSync(path.join(EXTENSION, 'vendor/tesseract', file)), file);
+  }
+});
+
 test('the GitHub issue forms the extension opens exist', () => {
   const background = fs.readFileSync(path.join(EXTENSION, 'background.js'), 'utf8');
   const forms = [...background.matchAll(/template[=', ]+([\w-]+\.yml)/g)].map(([, file]) => file);
