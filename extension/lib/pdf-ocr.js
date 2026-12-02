@@ -73,6 +73,10 @@ function rowOf({ bbox, baseline, rowAttributes }) {
 // "äh", read at 0 to 21 in the same scan; "su" alone was an icon). Longer words read badly stay: they are mostly real.
 const SURE = 50;
 const SURE_SHORT = 30;
+// The vowels of the Latin, Cyrillic and Greek scripts, their accents taken off (the word is decomposed first):
+// a e i o u y; Cyrillic a, ie, i, o, u, yeru, e, yu, ya, Ukrainian i, yi, ie, short u; Greek alpha, epsilon, eta, iota,
+// omicron, upsilon, omega.
+const VOWEL = /[aeiouy\u0430\u0435\u0438\u043e\u0443\u044b\u044d\u044e\u044f\u0456\u0457\u0454\u045e\u03b1\u03b5\u03b7\u03b9\u03bf\u03c5\u03c9]/;
 /** @param {{ text: string, confidence?: number }} word @param {boolean} alone */
 function speck({ text, confidence }, alone) {
   if (/^[|¦]+$/.test(text)) return true;
@@ -80,7 +84,7 @@ function speck({ text, confidence }, alone) {
   const letters = text.match(/\p{L}/gu) ?? [];
   if (!letters.length && !/\p{N}/u.test(text)) return true;
   const word = letters.join('');
-  const shortWord = !alone && word === word.toLowerCase() && /[aeiouyäöü]/.test(word);
+  const shortWord = !alone && word === word.toLowerCase() && VOWEL.test(word.normalize('NFD'));
   return confidence < SURE_SHORT && letters.length <= 3 && !shortWord;
 }
 

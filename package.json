@@ -11,6 +11,7 @@
     "types": "tsc -p jsconfig.json",
     "pack": "node tools/pack.mjs",
     "icons": "node tools/icons.mjs",
+    "ocr-languages": "node tools/ocr-languages.mjs",
     "store": "node tools/store-shots.mjs"
   },
   "devDependencies": {

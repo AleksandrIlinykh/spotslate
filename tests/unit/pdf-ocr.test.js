@@ -94,6 +94,14 @@ test('short unsure readings of icons and pictures are left out, short words and 
   assert.deepEqual(kept, ['du/', 'an', 'äh', 'TIPP', 'Ihrer', 'Do']);
 });
 
+test('short unsure words in Cyrillic and Greek stay as Latin ones do, their icon readings go', () => {
+  // Russian "na", "i", "eshchyo" (with its yo) and Greek "kai" are words; "ZhZh" and "SigmaSigma" are icons.
+  const [na, i, eshchyo, kai] = ['\u043d\u0430', '\u0438', '\u0435\u0449\u0451', '\u03ba\u03b1\u03b9'];
+  const read = [[na, 10], [i, 5], [eshchyo, 20], [kai, 12], ['\u0416\u0416', 8], ['\u03a3\u03a3', 3]];
+  const blocks = blocksOf(line(box(100, 200, 900, 240), read.map(([text, confidence], n) => ({ ...word(text, 100 + 60 * n, 150 + 60 * n), confidence }))));
+  assert.deepEqual(textContentOf(blocks, upright, 0.75).items.map((item) => item.str.trim()), [na, i, eshchyo, kai]);
+});
+
 test('a bar alone (the edge of a box or a speech bubble) is left out however sure, and a short unsure word alone on its line', () => {
   const sure = (w, confidence) => ({ ...w, confidence });
   const blocks = blocksOf(

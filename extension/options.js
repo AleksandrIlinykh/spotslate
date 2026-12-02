@@ -13,6 +13,8 @@ import {
   shortcutFromEvent,
   shortcutProblem,
 } from './lib/keys.js';
+import { OCR_LANGUAGES } from './lib/ocr-languages.js';
+import { storedOcrLanguages, removeOcrData } from './lib/ocr-store.js';
 
 const TEST_TEXT = 'The quick brown fox jumps over the lazy dog.';
 const TEST_TEXT_DE = 'Der schnelle braune Fuchs springt über den faulen Hund.'; // for a test into English
@@ -467,11 +469,35 @@ async function showSites() {
   element('sitesEmpty').hidden = rows.length > 0;
 }
 
+// The languages downloaded for the PDF reader's text recognition, each with its size and a button that removes it.
+async function showOcrLanguages() {
+  const names = new Intl.DisplayNames(['en'], { type: 'language' });
+  const codes = await storedOcrLanguages().catch(() => []);
+  const rows = codes
+    .map((code) => [names.of(OCR_LANGUAGES[code][0]), code])
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([name, code]) => {
+      const row = document.createElement('li');
+      const label = Object.assign(document.createElement('span'), { className: 'site-host', textContent: name });
+      const size = Object.assign(document.createElement('span'), { className: 'site-mode', textContent: `${(OCR_LANGUAGES[code][1] / 1e6).toFixed(1)} MB` });
+      const remove = Object.assign(document.createElement('button'), { type: 'button', textContent: 'Remove' });
+      remove.addEventListener('click', async () => {
+        await removeOcrData(code);
+        showOcrLanguages();
+      });
+      row.append(label, size, remove);
+      return row;
+    });
+  element('ocr-stored').replaceChildren(...rows);
+  element('ocr-stored-empty').hidden = rows.length > 0;
+}
+
 chrome.runtime.onMessage.addListener((message) => {
   if (message?.type === 'site-mode-changed') showSites();
 });
 
 showSites();
+showOcrLanguages();
 showToolbarKey();
 show(await loadSettings());
 /** @type {HTMLFieldSetElement} */ (element('fields')).disabled = false;

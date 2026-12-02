@@ -19,6 +19,15 @@ fs.writeFileSync(
   config,
   fs.readFileSync(config, 'utf8').replace("SHADOW_MODE: 'closed'", "SHADOW_MODE: 'open'").replace('CAPTION_HOSTS: [', "CAPTION_HOSTS: ['127.0.0.1', "),
 );
+// The PDF reader's tests download French text recognition from a stand-in for jsDelivr, with no network and no French
+// data in the repository: in the copy, French is named by the size and SHA-256 of the English data, which the stand-in
+// serves for it.
+const ocrLanguages = path.join(TEST_EXTENSION_PATH, 'lib/ocr-languages.js');
+const ocrTable = fs.readFileSync(ocrLanguages, 'utf8');
+const [english] = ocrTable.match(/'en', \d+, '[0-9a-f]{64}'/);
+fs.writeFileSync(ocrLanguages, ocrTable.replace(/'fr', \d+, '[0-9a-f]{64}'/, english.replace("'en'", "'fr'")));
+export const ENGLISH_OCR_DATA = path.join(EXTENSION_PATH, 'vendor/tesseract/eng.traineddata.gz');
+export const GERMAN_OCR_DATA = path.join(EXTENSION_PATH, 'vendor/tesseract/deu.traineddata.gz');
 
 export const test = base.extend({
   extensionPath: [TEST_EXTENSION_PATH, { option: true }],
@@ -36,7 +45,9 @@ export const test = base.extend({
       args: [
         `--disable-extensions-except=${extensionPath}`,
         `--load-extension=${extensionPath}`,
-        '--host-resolver-rules=MAP *.test 127.0.0.1',
+        // Nothing reaches jsDelivr from a test: a test that downloads text recognition serves it with a route of its
+        // own. (Not a route here: with one, Playwright no longer sees the requests of Tesseract's worker.)
+        '--host-resolver-rules=MAP *.test 127.0.0.1, MAP cdn.jsdelivr.net ~NOTFOUND',
       ],
     });
     // Installing opens the welcome page; tests start from a page of their own, so it is closed (and remembered).

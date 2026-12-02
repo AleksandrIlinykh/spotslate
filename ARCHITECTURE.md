@@ -138,7 +138,7 @@ The toolbar window (`compose.html`, `compose-page.js`) is the same composer on i
 
 ## Flow: the PDF reader
 
-Chrome's PDF viewer has no DOM text, so `pdf.html` renders a PDF with pdf.js (`vendor/pdfjs/`) and loads the content scripts, which then work on it as on any page. `pdf-view.js` opens a picked or dropped file, or the address in `?src=` (from the toolbar window's row; a web address once SpotSlate may read its host, asked with `permissions.request` on a click). Each page draws as it comes near the view (an `IntersectionObserver`) and is dropped once far away. After a page's text layer renders, `paragraphsOf` (`lib/pdf-layout.js`) groups pdf.js's text runs into lines and paragraphs, keeping columns apart, and each paragraph is wrapped in a `data-spotslate-block` element with its text, hyphenated words made whole, in `data-spotslate-text`; `inspectBlock` in `content/block.js` translates that block on Alt. A scanned page (no text in pdf.js's text content) is rendered again at 4 pixels a point and read by Tesseract (`vendor/tesseract/`, German, WebAssembly in its own worker, every file from the package); `textContentOf` (`lib/pdf-ocr.js`) turns the words into pdf.js text content, which then takes the same path. One page at a time, the one nearest the middle of the view first; a page's text is kept for the document, and a page dropped while read stops its job.
+Chrome's PDF viewer has no DOM text, so `pdf.html` renders a PDF with pdf.js (`vendor/pdfjs/`) and loads the content scripts, which then work on it as on any page. `pdf-view.js` opens a picked or dropped file, or the address in `?src=` (from the toolbar window's row; a web address once SpotSlate may read its host, asked with `permissions.request` on a click). Each page draws as it comes near the view (an `IntersectionObserver`) and is dropped once far away. After a page's text layer renders, `paragraphsOf` (`lib/pdf-layout.js`) groups pdf.js's text runs into lines and paragraphs, keeping columns apart, and each paragraph is wrapped in a `data-spotslate-block` element with its text, hyphenated words made whole, in `data-spotslate-text`; `inspectBlock` in `content/block.js` translates that block on Alt. A scanned page (no text in pdf.js's text content) is rendered again at 4 pixels a point and read by Tesseract (`vendor/tesseract/`, WebAssembly in its own worker, which fetches nothing but files of the package); `textContentOf` (`lib/pdf-ocr.js`) turns the words into pdf.js text content, which then takes the same path. One page at a time, the one nearest the middle of the view first; a page's text is kept for the document, and a page dropped while read stops its job. The language read is picked in the bar (German to start with, or the one the PDF names, or the last chosen; Chrome's language detector may suggest one): German and English are built in, and any other of 71 (`lib/ocr-languages.js`) is downloaded from jsDelivr only on a click, checked against its SHA-256 and kept in tesseract.js's own IndexedDB cache (`lib/ocr-store.js`), where its worker reads it.
 
 ## Flow: settings changed
 
@@ -196,6 +196,8 @@ Closing a port cancels the request: background aborts the `fetch`.
 | local | `sites` | the sites with a mode of their own | `set-site-mode` |
 | local | `compose` | the compose window's languages per site, and the last one | `compose-source`, `compose-target` |
 | local | `vocabulary` | words saved with Alt+A, by language | `add-word`, `remove-word` |
+| local | `ocr` | the languages scanned pages were last read in | the PDF reader |
+| IndexedDB `keyval-store` | `spotslate-ocr/<code>.traineddata` | a downloaded text recognition language (tesseract.js's own cache) | the PDF reader; the settings remove |
 | session | `notes:<site>` | the site context | background, after translations |
 | session | `vctx:<video id>` | a YouTube video's subtitle context | background, from the video metadata and lines |
 | session | `langs:<site>` | how many texts were read there in each language | background |
@@ -221,7 +223,7 @@ Closing a port cancels the request: background aborts the `fetch`.
 | a site's mode | `lib/sites.js`, `setSiteMode` in `background.js`, `siteRow` in `compose-page.js` |
 | the companion | `content/hero.js`, its pixels in `pup.js`, `cat.js`, `corgi.js`, `monkey.js` |
 | the settings page | `options.html`, `options.js` |
-| the PDF reader | `pdf-view.js` (opening, rendering, recognizing scans), `lib/pdf-layout.js` (lines and paragraphs), `lib/pdf-ocr.js` (a scan's words as text content), `pdfRow` in `compose-page.js` |
+| the PDF reader | `pdf-view.js` (opening, rendering, recognizing scans), `lib/pdf-layout.js` (lines and paragraphs), `lib/pdf-ocr.js` (a scan's words as text content), `lib/ocr-languages.js` and `lib/ocr-store.js` (the languages of scans), `pdfRow` in `compose-page.js` |
 
 ## Reading order
 

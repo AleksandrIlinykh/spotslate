@@ -6,7 +6,12 @@
     <style>
       :root { color-scheme: dark; }
       body { margin: 0; background: #525659; color: #e6edf3; font: 14px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-      .bar { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: 12px; padding: 8px 14px; background: #2b2f31; border-bottom: 1px solid #1b1e1f; }
+      .bar { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 8px 14px; background: #2b2f31; border-bottom: 1px solid #1b1e1f; }
+      .ocr { display: flex; gap: 8px; white-space: nowrap; }
+      .ocr select { max-width: 14em; }
+      .ocr[hidden], .ocr-offer[hidden] { display: none; }
+      select { padding: 4px 6px; border: 1px solid #4a4f52; border-radius: 6px; background: #3a3f42; color: inherit; font: inherit; }
+      .ocr-offer { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding-top: 6px; border-top: 1px solid #3a3f42; }
       button { padding: 5px 12px; border: 1px solid #4a4f52; border-radius: 6px; background: #3a3f42; color: inherit; font: inherit; cursor: pointer; }
       button:hover { border-color: #6a7074; }
       .bar .name { opacity: 0.8; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -42,7 +47,12 @@
       <button id="open" type="button">Open PDF</button>
       <input id="file" type="file" accept="application/pdf,.pdf" />
       <span class="name" id="name"></span>
+      <span class="ocr" id="ocr" hidden>
+        <label>Text language <select id="ocr-lang"></select></label>
+        <label>and <select id="ocr-lang2"></select></label>
+      </span>
       <span class="hint">Select text and hold Alt to translate</span>
+      <div class="ocr-offer" id="ocr-offer" role="status" hidden></div>
     </div>
     <div id="pages"><div class="empty">Open a PDF from your computer, or drop it here, to read it. Nothing is uploaded. Select text and hold Alt to translate it.</div></div>
 

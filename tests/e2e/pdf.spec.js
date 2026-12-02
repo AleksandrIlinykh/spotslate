@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { test, expect, popupText, say } from './fixtures.js';
-import { makePdf, makeScanPdf } from './pdf-maker.js';
+import { makePdf, openScans } from './pdf-maker.js';
 
 const dir = path.dirname(fileURLToPath(import.meta.url));
 const SAMPLE = path.resolve(dir, '../fixtures/sample.pdf');
@@ -191,35 +191,6 @@ const SCAN_ROWS = [
   [30, 60 + 18 * i, left],
   [230, 60 + 18 * i, right],
 ]);
-
-// A scanned page `width` by `height` points with `rows` drawn on it in 14 pt type, at 4 pixels a point: a JPEG.
-async function drawScan(page, rows, { width, height }) {
-  const jpeg = await page.evaluate(
-    ({ rows, width, height }) => {
-      const canvas = document.createElement('canvas');
-      canvas.width = width * 4;
-      canvas.height = height * 4;
-      const ctx = canvas.getContext('2d');
-      ctx.fillStyle = '#fff';
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-      ctx.fillStyle = '#000';
-      ctx.font = '56px Arial, sans-serif';
-      for (const [x, y, text] of rows) ctx.fillText(text, x * 4, y * 4);
-      return canvas.toDataURL('image/jpeg', 0.92).split(',')[1];
-    },
-    { rows, width, height },
-  );
-  return Buffer.from(jpeg, 'base64');
-}
-
-// Opens the reader and in it a PDF of scanned pages (each a list of rows), as a picked file, without waiting.
-async function openScans(page, extensionId, pages, size = { width: 420, height: 160 }) {
-  await page.goto(pdfUrl(extensionId));
-  const jpegs = [];
-  for (const rows of pages) jpegs.push(await drawScan(page, rows, size));
-  const pdf = makeScanPdf(jpegs, { ...size, pixels: [size.width * 4, size.height * 4] });
-  await page.locator('#file').setInputFiles({ name: 'scan.pdf', mimeType: 'application/pdf', buffer: pdf });
-}
 
 const openScan = (page, extensionId) => openScans(page, extensionId, [SCAN_ROWS]);
 

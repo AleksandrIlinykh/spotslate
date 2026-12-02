@@ -60,11 +60,11 @@
     fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
     .check { display: flex; align-items: center; gap: 8px; margin-top: 4px; }
     .check input { width: 16px; height: 16px; margin: 0; }
-    #sites { margin: 8px 0 0; padding: 0; list-style: none; }
-    #sites li { display: flex; align-items: center; gap: 12px; padding: 6px 0; border-bottom: 1px solid var(--line); }
-    #sites li:last-child { border-bottom: 0; }
-    #sites .site-host { font-weight: 600; }
-    #sites .site-mode { margin-right: auto; font-size: 13px; opacity: 0.75; }
+    #sites, #ocr-stored { margin: 8px 0 0; padding: 0; list-style: none; }
+    #sites li, #ocr-stored li { display: flex; align-items: center; gap: 12px; padding: 6px 0; border-bottom: 1px solid var(--line); }
+    #sites li:last-child, #ocr-stored li:last-child { border-bottom: 0; }
+    #sites .site-host, #ocr-stored .site-host { font-weight: 600; }
+    #sites .site-mode, #ocr-stored .site-mode { margin-right: auto; font-size: 13px; opacity: 0.75; }
     #sites button { padding: 2px 12px; }
     #sitesEmpty[hidden] { display: none; }
     .model-row { position: relative; }
@@ -214,6 +214,9 @@
     <h2 id="pdfTitle">Read a PDF</h2>
     <p class="lead">Open a PDF from your computer in SpotSlate's own reader and translate it like any page: select text and hold Alt. Nothing is uploaded.</p>
     <p><a href="pdf.html" target="_blank" rel="noreferrer">Open the PDF reader</a></p>
+    <p class="hint">A scanned PDF (its pages are images) has its text recognized on your computer. German and English come with SpotSlate; another language is downloaded once, when you choose it in the reader and click Download. Downloaded:</p>
+    <ul id="ocr-stored"></ul>
+    <p class="hint" id="ocr-stored-empty">No other language yet.</p>
   </section>
   <p class="hint footer">
     <a href="https://github.com/AleksandrIlinykh/spotslate/blob/main/PRIVACY.md" target="_blank" rel="noreferrer">Privacy policy</a>

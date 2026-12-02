@@ -26,7 +26,7 @@ What to fill in when submitting SpotSlate. The package is `dist/spotslate-<versi
 > - Copy the translation, pin the popup, drag it aside to read a long text in parallel.
 > - Switch the language to translate into right in the popup's title bar.
 > - On YouTube, turn on the captions to get a line with their translation under each one.
-> - Read PDFs in SpotSlate's own reader (from the toolbar on a PDF tab, or a file from your computer) and hold Alt over their paragraphs the same way, columns kept apart. Scanned German PDFs too: their text is recognized on your computer.
+> - Read PDFs in SpotSlate's own reader (from the toolbar on a PDF tab, or a file from your computer) and hold Alt over their paragraphs the same way, columns kept apart. Scanned PDFs too: their text is recognized on your computer, German and English built in, more languages downloaded on a click.
 >
 > WRITE
 > - Alt+click a text field, or press Alt+T while typing: write in your own language and get the text in the page's language, to copy.
@@ -79,7 +79,7 @@ The icon comes from the package (`icons/icon-128.png`).
 - Optional host permissions (`https://*/*`, `http://*/*`): asked for at runtime, one host at a time, only for an API URL the user types in, or for the site of a PDF the user opens in SpotSlate's PDF reader from its tab (the reader downloads that PDF again, without cookies, because Chrome's PDF viewer gives extensions no text).
 - Content scripts on all sites: the script has to be on the page before the user holds Alt, to outline the paragraph under the mouse and show the translation there. Until Alt is held it only follows the mouse and listens for the key. With Chrome's translator, on the first click it also reads the page's declared language, or the start of its text, on the computer, to get the right translation model ready; nothing of it leaves the computer.
 
-**Remote code:** No. All code is in the package. The PDF reader recognizes the text of scanned pages with Tesseract (tesseract.js), packaged with its WebAssembly engine and its German data; the extension pages' CSP adds `'wasm-unsafe-eval'` for it and nothing else.
+**Remote code:** No. All code is in the package. The PDF reader recognizes the text of scanned pages with Tesseract (tesseract.js), packaged with its WebAssembly engine and its German and English data; the extension pages' CSP adds `'wasm-unsafe-eval'` for it and nothing else. Data for another language (no code: a trained model file) is downloaded only on the user's click, from one pinned version on jsDelivr, and kept only when its SHA-256 matches the one in the package.
 
 **Data usage** (tick):
 
@@ -97,6 +97,6 @@ None of it is sold, used for advertising, credit or lending, or read by people; 
 >
 > To test: open any page in a language other than your Chrome's (for example https://de.wikipedia.org), click once on the page so Chrome can download its translation model, then hold Alt over a paragraph. The translation appears above it. Alt+T opens the compose window. The welcome page that opens on install has a paragraph and a field to try the same.
 >
-> The PDF reader recognizes the text of scanned pages with tesseract.js, packaged whole (its worker, its WebAssembly engine, the German data). The vendored tesseract.js still holds its default jsDelivr addresses; SpotSlate gives every path itself, so they are never used, and an automated test checks that recognizing a scan requests nothing outside the extension.
+> The PDF reader recognizes the text of scanned pages with tesseract.js, packaged whole (its worker, its WebAssembly engine, the German data). The vendored tesseract.js still holds its default jsDelivr addresses; SpotSlate gives every path itself, so its worker never fetches anything (an automated test checks that recognizing a scan requests nothing outside the extension). The one request to jsDelivr is the reader's own, when the user clicks Download for another language's data, which is checked against its SHA-256 before it is kept.
 >
 > AI providers are optional and need the user's own key. Requests to Anthropic carry the header "anthropic-dangerous-direct-browser-access", Anthropic's documented opt-in for calls from a browser with the user's own key.

@@ -658,6 +658,8 @@ declare namespace chrome.storage {
     compose?: { targets?: Record<SpotSlate.Site, SpotSlate.Lang>; sources?: Record<SpotSlate.Site, SpotSlate.Lang>; last?: SpotSlate.Lang };
     /** Words saved with Alt+A, by language (lib/vocabulary.js). */
     vocabulary?: Record<string, { word: string; date: number }[]>;
+    /** The PDF reader's text recognition: the languages scanned pages were last read in, Tesseract codes (lib/ocr-languages.js). */
+    ocr?: { langs?: string[] };
   }
 
   /** chrome.storage.session: kept until the browser closes. */
